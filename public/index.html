@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Manager</title>
+</head>
+<body>
+
+<h2>Add Student</h2>
+
+<input id="name" placeholder="Name">
+<input id="roll" placeholder="Roll Number">
+<input id="branch" placeholder="Branch">
+<input id="marks" placeholder="Marks">
+<button onclick="addStudent()">Add</button>
+
+<h2>Student List</h2>
+<ul id="list"></ul>
+
+<script>
+const API = "http://localhost:3000/api/students";
+
+// Fetch students
+async function fetchStudents() {
+  const res = await fetch(API);
+  const data = await res.json();
+
+  const list = document.getElementById("list");
+  list.innerHTML = "";
+
+  data.forEach(s => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      ${s.name} (${s.rollNumber}) - ${s.marks}
+      <button onclick="deleteStudent('${s._id}')">Delete</button>
+    `;
+    list.appendChild(li);
+  });
+}
+
+// Add student
+async function addStudent() {
+  const student = {
+    name: document.getElementById("name").value,
+    rollNumber: document.getElementById("roll").value,
+    branch: document.getElementById("branch").value,
+    marks: document.getElementById("marks").value
+  };
+
+  await fetch(API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(student)
+  });
+
+  fetchStudents();
+}
+
+// Delete student
+async function deleteStudent(id) {
+  await fetch(API + "/" + id, { method: "DELETE" });
+  fetchStudents();
+}
+
+fetchStudents();
+</script>
+
+</body>
+</html>
